@@ -15,16 +15,17 @@ export default async function handler(
 
   try {
     if (path && typeof path === "string") {
-      await res.revalidate(path)
-    } else {
-      const posts = await getPosts()
-      const revalidateRequests = posts.map((row) =>
-        res.revalidate(`/${row.slug}`)
-      )
-      await Promise.all(revalidateRequests)
+      // "timezone-..."처럼 슬래시 없이 넣어도 되게 앞에 / 를 붙인다
+      await res.revalidate(path.startsWith("/") ? path : `/${path}`)
+      return res.json({ revalidated: true, paths: [path] })
     }
 
-    res.json({ revalidated: true })
+    // path 없이 부르면 메인 목록(/)과 모든 글을 한 번에 다시 만든다
+    const posts = await getPosts()
+    const paths = ["/", ...posts.map((row) => `/${row.slug}`)]
+    await Promise.all(paths.map((p) => res.revalidate(p)))
+
+    res.json({ revalidated: true, paths })
   } catch (err) {
     return res.status(500).send("Error revalidating")
   }
