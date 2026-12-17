@@ -250,6 +250,15 @@ const StyledWrapper = styled.div`
     opacity: 0.55;
   }
 
+  /* 줄 간격: 인라인 코드 배경이 윗줄·아랫줄과 붙어 보이지 않게 넉넉히 */
+  .notion .notion-text,
+  .notion .notion-list li,
+  .notion .notion-quote,
+  .notion .notion-callout-text,
+  .notion .notion-to-do-body {
+    line-height: 1.8;
+  }
+
   /* JetBrains Mono 합자(ligature) 끄기: ==, ->, != 가 한 글자처럼 붙어 보이지 않게 */
   .notion .notion-inline-code,
   .notion pre.notion-code,
@@ -263,7 +272,7 @@ const StyledWrapper = styled.div`
     font-family: "JetBrains Mono", D2Coding, Consolas, "Liberation Mono", Menlo,
       monospace;
     font-size: 0.88em;
-    padding: 0.15em 0.4em;
+    padding: 0.1em 0.4em;
     border-radius: 5px;
     color: #c7254e;
     background: rgba(199, 37, 78, 0.08);
@@ -349,6 +358,8 @@ const StyledWrapper = styled.div`
     border-color: rgba(55, 53, 47, 0.16);
   }
   .notion .notion-simple-table {
+    /* 노션 열 너비를 비율로 살리면서 본문 폭에 맞춰 늘린다 */
+    width: 100%;
     font-size: 13px;
     line-height: 1.5;
   }
