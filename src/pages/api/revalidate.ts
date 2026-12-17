@@ -9,6 +9,10 @@ export default async function handler(
   res: NextApiResponse
 ) {
   const { secret, path } = req.query
+  // 환경변수가 없을 때 secret 없이 부르면 undefined === undefined로 통과하는 걸 막는다
+  if (!process.env.TOKEN_FOR_REVALIDATE) {
+    return res.status(500).json({ message: "TOKEN_FOR_REVALIDATE is not set" })
+  }
   if (secret !== process.env.TOKEN_FOR_REVALIDATE) {
     return res.status(401).json({ message: "Invalid token" })
   }
