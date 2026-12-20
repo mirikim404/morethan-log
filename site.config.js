@@ -61,6 +61,9 @@ const CONFIG = {
       siteVerification: process.env.NEXT_PUBLIC_NAVER_SITE_VERIFICATION || "",
     },
   },
+  remark42: {
+    host: process.env.NEXT_PUBLIC_REMARK42_HOST || "",
+  },
   utterances: {
     enable: true,
     config: {

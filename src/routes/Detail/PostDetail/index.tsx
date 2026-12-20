@@ -32,8 +32,8 @@ const PostDetail: React.FC<Props> = () => {
         </div>
         {data.type[0] === "Post" && (
           <>
-            <CommentBox data={data} />
             <Footer />
+            <CommentBox data={data} />
           </>
         )}
       </article>

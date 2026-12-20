@@ -16,20 +16,33 @@ const CusdisComponent = dynamic(
   { ssr: false }
 )
 
+const Remark42 = dynamic(() => import("./Remark42"), { ssr: false })
+
 type Props = {
   data: TPost
 }
 
 const CommentBox: React.FC<Props> = ({ data }) => {
   const utterancesReady = CONFIG.utterances.enable && CONFIG.utterances.config.repo
-  if (!utterancesReady && !CONFIG.cusdis.enable) return null
+  const remarkHost = CONFIG.remark42.host.trim().replace(/\/+$/, "")
+  if (!remarkHost && !utterancesReady && !CONFIG.cusdis.enable) return null
 
   return (
     <CommentSection aria-labelledby="post-comments-title">
       <h2 id="post-comments-title">댓글</h2>
-      {utterancesReady && <UtterancesComponent issueTerm={data.id} />}
-      {CONFIG.cusdis.enable && (
-        <CusdisComponent id={data.id} slug={data.slug} title={data.title} />
+      {remarkHost ? (
+        <Remark42
+          host={remarkHost}
+          url={new URL(data.slug, CONFIG.link).href}
+          title={data.title}
+        />
+      ) : (
+        <>
+          {utterancesReady && <UtterancesComponent issueTerm={data.id} />}
+          {CONFIG.cusdis.enable && (
+            <CusdisComponent id={data.id} slug={data.slug} title={data.title} />
+          )}
+        </>
       )}
     </CommentSection>
   )
