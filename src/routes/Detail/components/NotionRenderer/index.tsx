@@ -436,22 +436,18 @@ const StyledWrapper = styled.div`
     font-feature-settings: "liga" 0, "calt" 0;
   }
 
-  /* 인라인 코드: 배경과 색을 진하게 해서 눈에 띄게 */
+  /* 인라인 코드는 본문 글자색과 옅은 회색 배경을 사용한다. */
   .notion .notion-inline-code {
     font-family: "JetBrains Mono", D2Coding, Consolas, "Liberation Mono", Menlo,
       monospace;
     font-size: 0.88em;
     padding: 0.1em 0.4em;
-    border-radius: 5px;
-    color: #c7254e;
-    background: rgba(199, 37, 78, 0.08);
-  }
-  .notion.dark-mode .notion-inline-code {
-    color: #ff7b72;
-    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+    color: inherit;
+    background: rgba(127, 127, 127, 0.12);
   }
 
-  /* 콜아웃: 노션의 탁한 배경 대신, 인라인 코드·코드블록과 같은 계열의 색으로 */
+  /* 콜아웃 유형에 따라 배경색과 라벨을 지정한다. */
   .notion .notion-callout {
     border: 1px solid rgba(55, 53, 47, 0.12);
     border-left-width: 3px;

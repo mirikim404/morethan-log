@@ -70,7 +70,7 @@ const StyledWrapper = styled.div`
       margin-block-start: 0.4em;
     }
     .notion .notion-text + .notion-text {
-      margin-block-start: 0.65em;
+      margin-block-start: 1.15em;
     }
     .notion .notion-hash-link {
       display: none;
@@ -79,8 +79,7 @@ const StyledWrapper = styled.div`
       margin-block: 1.45em 0.35em;
     }
     .notion-page > :is(.notion-h-indent-1, .notion-h-indent-2) {
-      border-inline-start: 3px solid var(--fg-color-icon);
-      padding-inline-start: 0.6em;
+      margin-block: 1.8em 0.5em;
       font-weight: 700;
     }
     .notion-page > .notion-h + .notion-h {
