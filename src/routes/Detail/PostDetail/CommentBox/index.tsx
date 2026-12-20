@@ -20,13 +20,17 @@ type Props = {
 }
 
 const CommentBox: React.FC<Props> = ({ data }) => {
+  const utterancesReady = CONFIG.utterances.enable && CONFIG.utterances.config.repo
+  if (!utterancesReady && !CONFIG.cusdis.enable) return null
+
   return (
-    <div>
-      {CONFIG.utterances.enable && <UtterancesComponent issueTerm={data.id} />}
+    <section aria-label="댓글">
+      <h2>댓글</h2>
+      {utterancesReady && <UtterancesComponent issueTerm={data.id} />}
       {CONFIG.cusdis.enable && (
         <CusdisComponent id={data.id} slug={data.slug} title={data.title} />
       )}
-    </div>
+    </section>
   )
 }
 

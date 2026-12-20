@@ -112,6 +112,7 @@ const CodeWithToolbar: FC<ComponentProps<typeof Code>> = (props) => {
 
   return (
     <div className="blog-code-block" ref={wrapper}>
+      <Code {...props} />
       <div className="blog-code-toolbar">
         <span className="blog-code-language">{label}</span>
         <button
@@ -134,7 +135,6 @@ const CodeWithToolbar: FC<ComponentProps<typeof Code>> = (props) => {
             : ""}
         </span>
       </div>
-      <Code {...props} />
     </div>
   )
 }
@@ -227,23 +227,23 @@ const StyledWrapper = styled.div`
     padding: 0.2em 0.9em;
   }
 
-  /* VS Code Dark+ 계열의 Prism 문법 강조. 기존 인라인 코드에는 적용하지 않는다. */
+  /* 코드 패널에는 일반 본문과 별도의 Prism 색상과 여백을 사용한다. */
   .notion .blog-code-block {
     position: relative;
     width: 100%;
     min-width: 0;
-    margin: 8px 0;
+    margin-block: 1rem 1.15rem;
   }
   .notion pre.notion-code,
   .notion pre.notion-code[class*="language-"] {
-    background: #1e1e1e;
-    color: #d4d4d4;
-    border: 1px solid #393939;
-    border-radius: 8px;
-    padding: 3rem 1.25rem 1.15rem;
+    background: #011627;
+    color: #d6deeb;
+    border: 0;
+    border-radius: 10px;
+    padding: 1.25rem;
     margin: 0;
     font-size: 14px;
-    line-height: 1.75;
+    line-height: 1.5;
     text-shadow: none;
     overflow-x: auto;
     scrollbar-width: thin;
@@ -382,8 +382,13 @@ const StyledWrapper = styled.div`
   .notion .blog-code-status:empty {
     padding: 0;
   }
-  @media (hover: none), (pointer: coarse) {
+  @media (hover: none), (pointer: coarse), (max-width: 600px) {
     .notion .blog-code-toolbar {
+      position: relative;
+      inset: auto;
+      width: fit-content;
+      margin-block-start: 0.3rem;
+      margin-inline-start: auto;
       opacity: 1;
       pointer-events: auto;
     }
@@ -406,9 +411,20 @@ const StyledWrapper = styled.div`
     border-radius: 999px;
   }
 
-  /* 체크박스: 클릭 가능 표시, 취소선은 현재 체크 상태를 따라가게 */
-  .notion .notion-interactive-checkbox {
+  .notion details.notion-toggle[open] > summary + div {
+    padding-block-start: 0.75rem;
+  }
+
+  .notion .notion-to-do-item {
+    align-items: flex-start;
+  }
+  .notion .notion-to-do-item > .notion-interactive-checkbox {
+    flex-shrink: 0;
+    margin-block-start: calc((1.8em - 16px) / 2);
     cursor: pointer;
+  }
+  .notion .notion-to-do-body {
+    min-width: 0;
   }
   .notion .notion-to-do-body.notion-to-do-checked {
     text-decoration: none;
