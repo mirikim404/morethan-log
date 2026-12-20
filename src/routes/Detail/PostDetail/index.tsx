@@ -58,5 +58,33 @@ const StyledWrapper = styled.div`
   > article {
     margin: 0 auto;
     max-width: 42rem;
+    .notion .notion-list {
+      margin-block: 0;
+      padding-block: 0;
+    }
+    .notion .notion-list > li {
+      padding-block: 1px;
+    }
+    .notion .notion-text + .notion-list,
+    .notion .notion-list + .notion-text {
+      margin-block-start: 0.4em;
+    }
+    .notion .notion-text + .notion-text {
+      margin-block-start: 0.65em;
+    }
+    .notion .notion-hash-link {
+      display: none;
+    }
+    .notion-page > .notion-h {
+      margin-block: 1.45em 0.35em;
+    }
+    .notion-page > :is(.notion-h-indent-1, .notion-h-indent-2) {
+      border-inline-start: 3px solid var(--fg-color-icon);
+      padding-inline-start: 0.6em;
+      font-weight: 700;
+    }
+    .notion-page > .notion-h + .notion-h {
+      margin-block-start: 0.65em;
+    }
   }
 `
