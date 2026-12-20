@@ -32,8 +32,8 @@ const PostDetail: React.FC<Props> = () => {
         </div>
         {data.type[0] === "Post" && (
           <>
-            <Footer />
             <CommentBox data={data} />
+            <Footer />
           </>
         )}
       </article>
@@ -80,6 +80,11 @@ const StyledWrapper = styled.div`
     }
     .notion-page > :is(.notion-h-indent-1, .notion-h-indent-2) {
       margin-block: 1.8em 0.5em;
+      font-weight: 700;
+    }
+    .notion-page > .notion-h4 {
+      margin-block: 1.45em 0.35em;
+      font-size: 1.1em;
       font-weight: 700;
     }
     .notion-page > .notion-h + .notion-h {

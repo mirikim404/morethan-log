@@ -249,6 +249,10 @@ const StyledWrapper = styled.div`
     scrollbar-width: thin;
     scrollbar-color: #606060 transparent;
   }
+  .notion pre.notion-code,
+  .notion pre.notion-code * {
+    text-decoration: none;
+  }
   .notion pre.notion-code code,
   .notion pre.notion-code code[class*="language-"] {
     font-family: "JetBrains Mono", D2Coding, Consolas, "Liberation Mono", Menlo,
@@ -326,12 +330,13 @@ const StyledWrapper = styled.div`
     z-index: 2;
     display: flex;
     align-items: center;
-    gap: 4px;
-    padding: 3px 4px 3px 10px;
-    border: 1px solid #4b4b4b;
-    border-radius: 6px;
-    background: #292929;
-    color: #d4d4d4;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid #29465b;
+    border-radius: 8px;
+    background: #0b273b;
+    color: #d6deeb;
+    box-shadow: 0 2px 6px rgba(1, 22, 39, 0.35);
     font-size: 12px;
     line-height: 1;
     opacity: 0;
@@ -344,6 +349,9 @@ const StyledWrapper = styled.div`
     pointer-events: auto;
   }
   .notion .blog-code-language {
+    padding-inline: 0.5rem;
+    color: #b4c7d9;
+    font-weight: 600;
     white-space: nowrap;
   }
   .notion .blog-code-toolbar button {
@@ -351,13 +359,13 @@ const StyledWrapper = styled.div`
     place-items: center;
     width: 28px;
     height: 28px;
-    border-radius: 4px;
+    border-radius: 5px;
     color: inherit;
     cursor: pointer;
   }
   .notion .blog-code-toolbar button:hover,
   .notion .blog-code-toolbar button:focus-visible {
-    background: #454545;
+    background: #1d3c54;
     color: #fff;
   }
   .notion .blog-code-toolbar button:focus-visible {
@@ -375,8 +383,8 @@ const StyledWrapper = styled.div`
     transform: translateY(-50%);
     padding: 6px 8px;
     border-radius: 4px;
-    background: #292929;
-    color: #d4d4d4;
+    background: #0b273b;
+    color: #d6deeb;
     white-space: nowrap;
   }
   .notion .blog-code-status:empty {
@@ -461,6 +469,7 @@ const StyledWrapper = styled.div`
     border-radius: 3px;
     color: inherit;
     background: rgba(127, 127, 127, 0.12);
+    text-decoration: none;
   }
 
   /* 콜아웃 유형에 따라 배경색과 라벨을 지정한다. */
