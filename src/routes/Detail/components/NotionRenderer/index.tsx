@@ -13,7 +13,8 @@ import "prismjs/themes/prism-tomorrow.css"
 // used for rendering equations (optional)
 
 import "katex/dist/katex.min.css"
-import { FC } from "react"
+import { ComponentProps, FC, useEffect, useRef, useState } from "react"
+import { FiCheck, FiCopy } from "react-icons/fi"
 import styled from "@emotion/styled"
 import InteractiveCheckbox from "./InteractiveCheckbox"
 
@@ -35,6 +36,108 @@ const Code = dynamic(() =>
     return m.Code
   })
 )
+
+
+const languageLabels: Record<string, string> = {
+  bash: "Bash",
+  c: "C",
+  "c++": "C++",
+  cpp: "C++",
+  "c#": "C#",
+  csharp: "C#",
+  css: "CSS",
+  hcl: "HCL",
+  html: "HTML",
+  javascript: "JavaScript",
+  js: "JavaScript",
+  json: "JSON",
+  jsx: "JSX",
+  markdown: "Markdown",
+  "plain text": "Plain text",
+  plaintext: "Plain text",
+  sql: "SQL",
+  toml: "TOML",
+  typescript: "TypeScript",
+  ts: "TypeScript",
+  tsx: "TSX",
+  xml: "XML",
+  yaml: "YAML",
+}
+
+const CodeWithToolbar: FC<ComponentProps<typeof Code>> = (props) => {
+  const wrapper = useRef<HTMLDivElement>(null)
+  const timeout = useRef<number>()
+  const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "error">("idle")
+  const language =
+    props.block.properties?.language?.[0]?.[0] ||
+    props.defaultLanguage ||
+    "typescript"
+  const label =
+    languageLabels[language.toLowerCase()] ||
+    language.charAt(0).toUpperCase() + language.slice(1)
+
+  useEffect(() => () => window.clearTimeout(timeout.current), [])
+
+  const copyCode = async () => {
+    const code = wrapper.current?.querySelector("pre.notion-code code")
+    if (!code) return
+    const content = code.textContent ?? ""
+
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(content)
+      } else {
+        const input = document.createElement("textarea")
+        const previousFocus = document.activeElement as HTMLElement | null
+        input.value = content
+        input.style.position = "fixed"
+        input.style.opacity = "0"
+        document.body.appendChild(input)
+        try {
+          input.select()
+          if (!document.execCommand("copy")) throw new Error("Copy failed")
+        } finally {
+          input.remove()
+          previousFocus?.focus()
+        }
+      }
+      setCopyStatus("copied")
+    } catch {
+      setCopyStatus("error")
+    }
+
+    window.clearTimeout(timeout.current)
+    timeout.current = window.setTimeout(() => setCopyStatus("idle"), 1800)
+  }
+
+  return (
+    <div className="blog-code-block" ref={wrapper}>
+      <div className="blog-code-toolbar">
+        <span className="blog-code-language">{label}</span>
+        <button
+          type="button"
+          onClick={copyCode}
+          aria-label={copyStatus === "copied" ? "코드 복사 완료" : "코드 복사"}
+          title={copyStatus === "copied" ? "복사 완료" : "코드 복사"}
+        >
+          {copyStatus === "copied" ? (
+            <FiCheck aria-hidden="true" />
+          ) : (
+            <FiCopy aria-hidden="true" />
+          )}
+        </button>
+        <span className="blog-code-status" role="status">
+          {copyStatus === "copied"
+            ? "복사 완료"
+            : copyStatus === "error"
+            ? "복사 실패"
+            : ""}
+        </span>
+      </div>
+      <Code {...props} />
+    </div>
+  )
+}
 
 const Collection = dynamic(() =>
   import("react-notion-x/build/third-party/collection").then(
@@ -73,7 +176,7 @@ const NotionRenderer: FC<Props> = ({ recordMap }) => {
         darkMode={scheme === "dark"}
         recordMap={recordMap}
         components={{
-          Code,
+          Code: CodeWithToolbar,
           Checkbox: InteractiveCheckbox,
           Collection,
           Equation,
@@ -124,117 +227,183 @@ const StyledWrapper = styled.div`
     padding: 0.2em 0.9em;
   }
 
-  /* 코드블록: 개발 블로그 스타일 (One Dark 계열) */
+  /* VS Code Dark+ 계열의 Prism 문법 강조. 기존 인라인 코드에는 적용하지 않는다. */
+  .notion .blog-code-block {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    margin: 8px 0;
+  }
   .notion pre.notion-code,
   .notion pre.notion-code[class*="language-"] {
-    background: #282c34;
-    color: #abb2bf;
-    border-radius: 10px;
-    padding: 1.1em 1.25em;
-    margin: 8px 0;
-    font-size: 13.5px;
-    line-height: 1.65;
+    background: #1e1e1e;
+    color: #d4d4d4;
+    border: 1px solid #393939;
+    border-radius: 8px;
+    padding: 3rem 1.25rem 1.15rem;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.75;
     text-shadow: none;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #606060 transparent;
   }
   .notion pre.notion-code code,
   .notion pre.notion-code code[class*="language-"] {
     font-family: "JetBrains Mono", D2Coding, Consolas, "Liberation Mono", Menlo,
       monospace;
+    font-size: inherit;
+    line-height: inherit;
     color: inherit;
     background: none;
     text-shadow: none;
+    white-space: pre;
   }
   .notion pre.notion-code .token.comment,
   .notion pre.notion-code .token.prolog,
   .notion pre.notion-code .token.doctype,
   .notion pre.notion-code .token.cdata {
-    color: #7f848e;
-    font-style: italic;
+    color: #83a96e;
+    font-style: normal;
   }
   .notion pre.notion-code .token.keyword,
+  .notion pre.notion-code .token.boolean {
+    color: #569cd6;
+  }
   .notion pre.notion-code .token.atrule,
   .notion pre.notion-code .token.important {
-    color: #c678dd;
+    color: #c586c0;
   }
   .notion pre.notion-code .token.string,
   .notion pre.notion-code .token.char,
   .notion pre.notion-code .token.attr-value,
-  .notion pre.notion-code .token.inserted {
-    color: #98c379;
+  .notion pre.notion-code .token.regex {
+    color: #ce9178;
   }
   .notion pre.notion-code .token.number,
-  .notion pre.notion-code .token.boolean,
   .notion pre.notion-code .token.constant {
-    color: #d19a66;
+    color: #b5cea8;
   }
   .notion pre.notion-code .token.function {
-    color: #61afef;
+    color: #dcdcaa;
   }
   .notion pre.notion-code .token.class-name,
-  .notion pre.notion-code .token.builtin {
-    color: #e5c07b;
+  .notion pre.notion-code .token.builtin,
+  .notion pre.notion-code .token.namespace {
+    color: #4ec9b0;
   }
   .notion pre.notion-code .token.property,
   .notion pre.notion-code .token.key,
   .notion pre.notion-code .token.attr-name,
+  .notion pre.notion-code .token.variable,
+  .notion pre.notion-code .token.parameter {
+    color: #9cdcfe;
+  }
   .notion pre.notion-code .token.tag,
-  .notion pre.notion-code .token.deleted,
-  .notion pre.notion-code .token.variable {
-    color: #e06c75;
+  .notion pre.notion-code .token.selector {
+    color: #569cd6;
+  }
+  .notion pre.notion-code .token.inserted {
+    color: #b5cea8;
+  }
+  .notion pre.notion-code .token.deleted {
+    color: #f48771;
   }
   .notion pre.notion-code .token.punctuation,
   .notion pre.notion-code .token.operator {
-    color: #abb2bf;
-  }
-  .notion .notion-code-copy-button {
-    color: #abb2bf;
-    background: rgba(255, 255, 255, 0.08);
-  }
-  .notion .notion-code-copy-button:hover,
-  .notion .notion-code-copy-button:active {
-    background: rgba(255, 255, 255, 0.16);
-  }
-  /* 복사 버튼: 기본보다 작게 */
-  .notion .notion-code-copy {
-    top: 0.6em;
-    right: 0.6em;
-  }
-  .notion .notion-code-copy-button {
-    font-size: 13px;
-    padding: 6px;
-    border: none;
-    border-radius: 6px;
-    box-shadow: none;
+    color: #d4d4d4;
   }
 
-  /* 코드블록 가로 스크롤바: 얇고 어두운 색으로 */
-  .notion pre.notion-code {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+  /* 툴바는 가로 스크롤 영역과 분리해 긴 코드에서도 항상 우측 상단에 둔다. */
+  .notion .blog-code-block .notion-code-copy {
+    display: none;
+  }
+  .notion .blog-code-toolbar {
+    position: absolute;
+    top: 9px;
+    right: 10px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 4px 3px 10px;
+    border: 1px solid #4b4b4b;
+    border-radius: 6px;
+    background: #292929;
+    color: #d4d4d4;
+    font-size: 12px;
+    line-height: 1;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 150ms ease;
+  }
+  .notion .blog-code-block:hover .blog-code-toolbar,
+  .notion .blog-code-block:focus-within .blog-code-toolbar {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .notion .blog-code-language {
+    white-space: nowrap;
+  }
+  .notion .blog-code-toolbar button {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+    color: inherit;
+    cursor: pointer;
+  }
+  .notion .blog-code-toolbar button:hover,
+  .notion .blog-code-toolbar button:focus-visible {
+    background: #454545;
+    color: #fff;
+  }
+  .notion .blog-code-toolbar button:focus-visible {
+    outline: 2px solid #9cdcfe;
+    outline-offset: 2px;
+  }
+  .notion .blog-code-toolbar button svg {
+    width: 15px;
+    height: 15px;
+  }
+  .notion .blog-code-status {
+    position: absolute;
+    top: 50%;
+    right: calc(100% + 6px);
+    transform: translateY(-50%);
+    padding: 6px 8px;
+    border-radius: 4px;
+    background: #292929;
+    color: #d4d4d4;
+    white-space: nowrap;
+  }
+  .notion .blog-code-status:empty {
+    padding: 0;
+  }
+  @media (hover: none), (pointer: coarse) {
+    .notion .blog-code-toolbar {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+  @media (max-width: 600px) {
+    .notion pre.notion-code[class*="language-"] {
+      padding-left: 1rem;
+      padding-right: 1rem;
+      font-size: 13px;
+    }
   }
   .notion pre.notion-code::-webkit-scrollbar {
-    height: 6px;
+    height: 7px;
   }
   .notion pre.notion-code::-webkit-scrollbar-track {
     background: transparent;
   }
   .notion pre.notion-code::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.18);
+    background: #606060;
     border-radius: 999px;
-  }
-  .notion pre.notion-code::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.3);
-  }
-  /* "Copied" 툴팁: 기본은 버튼 아래(코드블록 밖)에 떠서 스크롤바가 생기므로 버튼 왼쪽에 띄운다 */
-  .notion .notion-code-copy-tooltip {
-    top: 50%;
-    bottom: auto;
-    left: auto;
-    right: calc(100% + 8px);
-    width: auto;
-    transform: translateY(-50%);
-    white-space: nowrap;
-    font-size: 12px;
   }
 
   /* 체크박스: 클릭 가능 표시, 취소선은 현재 체크 상태를 따라가게 */
