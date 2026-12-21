@@ -1,5 +1,5 @@
 import { CONFIG } from "site.config"
-import Tag from "src/components/Tag"
+import Link from "next/link"
 import { TPost } from "src/types"
 import { formatDate } from "src/libs/utils"
 import Image from "next/image"
@@ -40,10 +40,12 @@ const PostHeader: React.FC<Props> = ({ data }) => {
             </div>
           </div>
           <div className="mid">
-            {data.tags && (
+            {!!data.tags?.length && (
               <div className="tags">
                 {data.tags.map((tag: string) => (
-                  <Tag key={tag}>{tag}</Tag>
+                  <Link key={tag} href={{ pathname: "/", query: { tag } }}>
+                    #{tag}
+                  </Link>
                 ))}
               </div>
             )}
@@ -108,10 +110,19 @@ const StyledWrapper = styled.div`
       align-items: center;
       .tags {
         display: flex;
-        overflow-x: auto;
-        flex-wrap: nowrap;
-        gap: 0.5rem;
-        max-width: 100%;
+        flex-wrap: wrap;
+        gap: 0.3rem 0.75rem;
+        color: ${({ theme }) => theme.colors.gray11};
+        font-size: 0.875rem;
+
+        a {
+          color: inherit;
+
+          &:hover,
+          &:focus-visible {
+            text-decoration: underline;
+          }
+        }
       }
     }
     .thumbnail {
