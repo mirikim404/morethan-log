@@ -542,6 +542,19 @@ const StyledWrapper = styled.div`
     color: #facc15;
   }
 
+  .notion .notion-yellow_background_co .notion-asset-wrapper-image {
+    min-width: 0;
+    max-width: 27rem !important;
+    margin: 0.75rem auto 0;
+  }
+
+  .notion .notion-yellow_background_co .notion-asset-caption {
+    margin-top: 0.25rem;
+    padding: 0;
+    text-align: center;
+    line-height: 1.5;
+  }
+
   /* 표: 노션처럼 연한 테두리와 헤더 배경 */
   .notion .notion-simple-table,
   .notion .notion-simple-table td {
