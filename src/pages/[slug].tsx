@@ -36,8 +36,13 @@ export const getStaticProps: GetStaticProps = async (context) => {
 
   const detailPosts = filterPosts(posts, filter)
   const postDetail = detailPosts.find((t: any) => t.slug === slug)
-  let recordMap = await getRecordMap(postDetail?.id!)
-  if (postDetail?.type?.[0] === "Page") {
+  // 삭제되었거나 Private인 글은 이전 캐시를 계속 보여주지 않고 404로 처리
+  if (!postDetail) {
+    return { notFound: true, revalidate: CONFIG.revalidateTime }
+  }
+
+  let recordMap = await getRecordMap(postDetail.id)
+  if (postDetail.type?.[0] === "Page") {
     try {
       recordMap = await expandProjectFeed(recordMap)
     } catch (e) {
