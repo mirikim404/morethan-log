@@ -1,0 +1,140 @@
+/*
+ * Notion-like styles for the Remark42 comment widget (Remark42 v1.19.0 or later).
+ * This file is not served by the blog. Mount it on the Remark42 server:
+ *   - ./custom.css:/srv/web/custom.css:ro
+ * Colors come from custom_properties in CommentBox/Remark42.tsx.
+ */
+
+/* Comment form: one rounded, thinly bordered box */
+.comment-form {
+  border: 1px solid rgb(var(--line-color));
+  border-radius: 8px;
+  background: transparent;
+  transition: border-color 0.15s;
+}
+
+.comment-form:focus-within {
+  border-color: rgb(var(--primary-color));
+}
+
+.comment-form .comment-form-field {
+  --height: 72px;
+  padding: 12px 14px 4px;
+  background: transparent;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.comment-form .comment-form-field:focus {
+  box-shadow: none;
+}
+
+.comment-form .comment-form-field::placeholder {
+  color: rgb(var(--lighter-text-color));
+}
+
+.comment-form .comment-form-actions {
+  padding: 8px 10px 10px 14px;
+  background: transparent;
+}
+
+.comment-form .comment-form-error {
+  border-top: 0;
+}
+
+.comment-form-markdown {
+  display: none;
+}
+
+/* Buttons */
+.comment-form-button,
+.form-button,
+.auth-submit {
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Sign-in line and sort order: quiet gray text */
+.auth-panel,
+.root-sort-picker {
+  color: rgb(var(--secondary-text-color));
+  font-size: 13px;
+}
+
+.select {
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+.select:hover {
+  background: rgb(var(--secondary-background-color));
+}
+
+.root-sort-picker {
+  margin-top: 16px;
+}
+
+.auth-dropdown,
+.dropdown-content {
+  border: 1px solid rgb(var(--line-color));
+  border-radius: 8px;
+}
+
+/* Comments: avatar on the left, text aligned with the name */
+.comment {
+  padding: 10px 0 6px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.comment-info {
+  margin-bottom: 2px;
+  padding-inline-end: 56px;
+}
+
+.comment-votes {
+  min-width: 0;
+}
+
+.comment-avatar {
+  border-radius: 50%;
+}
+
+.comment-user .comment-username {
+  color: rgb(var(--primary-text-color));
+  font-weight: 600;
+}
+
+.comment .comment-time {
+  font-size: 12px;
+}
+
+.comment-body {
+  padding-inline-start: 32px;
+}
+
+.comment-actions,
+.comment-actions .action-button {
+  color: rgb(var(--secondary-text-color));
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.comment-actions .action-button:hover {
+  color: rgb(var(--primary-text-color));
+}
+
+/* Replies: indented under a thin solid line */
+.thread_indented {
+  margin-inline-start: 32px;
+}
+
+.thread-collapse::after {
+  border-inline-start: 1px solid rgb(var(--line-color));
+}
+
+.comment-form_reply {
+  margin-inline-start: 32px;
+}

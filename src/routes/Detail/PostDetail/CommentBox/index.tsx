@@ -52,15 +52,13 @@ export default CommentBox
 
 const CommentSection = styled.section`
   margin-block-start: 3rem;
-  padding: clamp(0.875rem, 4vw, 1.5rem);
-  border: 1px solid ${({ theme }) => theme.colors.gray6};
-  border-radius: 0.875rem;
-  background: ${({ theme }) => theme.colors.gray2};
+  padding-block-start: 1.5rem;
+  border-top: 1px solid ${({ theme }) => theme.colors.gray6};
 
   h2 {
-    margin: 0 0 1rem;
-    font-size: 1.25rem;
-    font-weight: 700;
-    line-height: 1.35;
+    margin: 0 0 0.75rem;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.5;
   }
 `
