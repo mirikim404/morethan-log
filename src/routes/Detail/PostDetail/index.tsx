@@ -1,6 +1,7 @@
 import React from "react"
 import PostHeader from "./PostHeader"
 import Footer from "./PostFooter"
+import RelatedPosts from "./RelatedPosts"
 import CommentBox from "./CommentBox"
 import Category from "src/components/Category"
 import styled from "@emotion/styled"
@@ -33,6 +34,7 @@ const PostDetail: React.FC<Props> = () => {
         {data.type[0] === "Post" && (
           <>
             <Footer />
+            <RelatedPosts data={data} />
             <CommentBox data={data} />
           </>
         )}
