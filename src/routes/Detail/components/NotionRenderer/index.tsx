@@ -460,16 +460,20 @@ const StyledWrapper = styled.div`
     font-feature-settings: "liga" 0, "calt" 0;
   }
 
-  /* 인라인 코드는 본문 글자색과 옅은 회색 배경을 사용한다. */
+  /* 인라인 코드는 본문과 구분되도록 분홍(산호)색 글자와 옅은 배경을 사용한다. */
   .notion .notion-inline-code {
     font-family: "JetBrains Mono", D2Coding, Consolas, "Liberation Mono", Menlo,
       monospace;
     font-size: 0.88em;
     padding: 0.1em 0.4em;
-    border-radius: 3px;
-    color: inherit;
-    background: rgba(127, 127, 127, 0.12);
+    border-radius: 5px;
+    color: #c7254e;
+    background: rgba(199, 37, 78, 0.08);
     text-decoration: none;
+  }
+  .notion.dark-mode .notion-inline-code {
+    color: #ff7b72;
+    background: rgba(255, 255, 255, 0.1);
   }
 
   /* 콜아웃 유형에 따라 배경색과 라벨을 지정한다. */
