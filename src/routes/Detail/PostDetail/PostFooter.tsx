@@ -20,7 +20,7 @@ export default Footer
 const StyledWrapper = styled.nav`
   display: flex;
   justify-content: space-between;
-  margin-block-start: 0.5rem;
+  margin-block-start: 4rem;
   color: ${({ theme }) => theme.colors.gray10};
   font-weight: 500;
 
