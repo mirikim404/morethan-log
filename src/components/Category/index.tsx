@@ -1,10 +1,13 @@
 import { useRouter } from "next/router"
 import React from "react"
-import { COLOR_SET } from "./constants"
+import { CATEGORY_COLORS, COLOR_SET } from "./constants"
 import styled from "@emotion/styled"
 import { colors } from "src/styles"
 
 export const getColorClassByName = (name: string): string => {
+  const label = name.replace(/^[^A-Za-z0-9가-힣]+/, "").trim()
+  if (CATEGORY_COLORS[label]) return CATEGORY_COLORS[label]
+
   try {
     let sum = 0
     name.split("").forEach((alphabet) => (sum = sum + alphabet.charCodeAt(0)))

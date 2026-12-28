@@ -16,3 +16,18 @@ export const COLOR_SET: Record<string, string> = {
   E: "rgb(199 210 254)",
   F: "rgb(209 250 229)",
 }
+
+// 카테고리별 배경색. 이모지를 뺀 이름으로 찾고, 여기에 없는 카테고리는 COLOR_SET에서 고른다.
+export const CATEGORY_COLORS: Record<string, string> = {
+  Language: "#b3cdff", // 🔤 파랑
+  QA: "#aeeccb", // 🧪 민트
+  Backend: "#ccd3de", // ⚙️ 쇠 회색
+  Infra: "#c4ebfd", // ☁️ 하늘
+  "Computer Science": "#d5c8fb", // 🤖 연보라
+  Frontend: "#fbc8e6", // 💻 분홍
+  Database: "#e3cfb8", // 🗄️ 갈색
+  "Dev Tools": "#fdcb9e", // 🛠️ 주황
+  Docs: "#cbe69a", // 📗 연두
+  Portfolio: "#ffc5c5", // 💬 산호
+  Daily: "#fde68a", // 😎 노랑
+}
