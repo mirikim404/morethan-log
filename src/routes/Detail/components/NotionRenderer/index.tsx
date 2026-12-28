@@ -1,7 +1,8 @@
 import dynamic from "next/dynamic"
-import Image from "next/image"
+import Image, { ImageProps } from "next/image"
 import Link from "next/link"
-import { ExtendedRecordMap } from "notion-types"
+import { Block, ExtendedRecordMap } from "notion-types"
+import { defaultMapImageUrl } from "notion-utils"
 import useScheme from "src/hooks/useScheme"
 
 // core styles shared by all of react-notion-x (required)
@@ -164,6 +165,20 @@ const mapPageUrl = (id: string) => {
   return "https://www.notion.so/" + id.replace(/-/g, "")
 }
 
+// notion-utils는 app.notion.com 주소를 만들지만, 이미지 최적화는 www.notion.so만 처리한다
+const mapImageUrl = (url: string | undefined, block: Block) =>
+  defaultMapImageUrl(url, block)?.replace(
+    /^https:\/\/app\.notion\.com\/image/,
+    "https://www.notion.so/image"
+  )
+
+// SVG는 이미지 최적화 대상이 아니라서 원본을 그대로 보여준다
+const NotionImage: FC<ImageProps> = (props) => {
+  const isSvg =
+    typeof props.src === "string" && /\.svg(\?|$)/i.test(props.src)
+  return <Image {...props} alt={props.alt} unoptimized={isSvg} />
+}
+
 type Props = {
   recordMap: ExtendedRecordMap
 }
@@ -182,10 +197,11 @@ const NotionRenderer: FC<Props> = ({ recordMap }) => {
           Equation,
           Modal,
           Pdf,
-          nextImage: Image,
+          nextImage: NotionImage,
           nextLink: Link,
         }}
         mapPageUrl={mapPageUrl}
+        mapImageUrl={mapImageUrl}
       />
     </StyledWrapper>
   )
