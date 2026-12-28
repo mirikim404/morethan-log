@@ -1,6 +1,6 @@
 /*
  * Notion-like styles for the Remark42 comment widget (Remark42 v1.19.0 or later).
- * This file is not served by the blog. Mount it on the Remark42 server:
+ * This file is not served by the blog. Deploy it with the Dockerfile in this folder, or mount it:
  *   - ./custom.css:/srv/web/custom.css:ro
  * Colors come from custom_properties in CommentBox/Remark42.tsx.
  */
