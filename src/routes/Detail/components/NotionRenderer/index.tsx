@@ -246,6 +246,23 @@ const StyledWrapper = styled.div`
     padding-inline-start: 1.75em;
   }
 
+  /* 목록 항목 아래의 글은 항목 첫 글자와 같은 위치에서 시작한다.
+     react-notion-x가 하위 블록을 목록으로 한 번 더 감싸서 생기는 여백을 없애고, 하위 목록에만 다시 준다 */
+  .notion .notion-list-numbered > .notion-list-numbered,
+  .notion .notion-list-disc > .notion-list-disc {
+    padding-inline-start: 0;
+  }
+  .notion .notion-list-numbered > .notion-list-numbered > li,
+  .notion .notion-list-numbered > .notion-list-numbered > .notion-list-numbered,
+  .notion .notion-list-disc > .notion-list-disc > li,
+  .notion .notion-list-disc > .notion-list-disc > .notion-list-disc {
+    width: auto;
+    margin-inline-start: 1.7em;
+  }
+  .notion .notion-list > .notion-list > .notion-text {
+    padding-inline: 0;
+  }
+
   /* 이모지: Windows 기본 이모지 대신 Noto Color Emoji를 먼저 쓴다 (_document.tsx에서 로드) */
   .notion {
     --notion-font: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
