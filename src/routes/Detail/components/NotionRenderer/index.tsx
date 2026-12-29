@@ -5,6 +5,7 @@ import { Block, ExtendedRecordMap } from "notion-types"
 import { defaultMapImageUrl } from "notion-utils"
 import useScheme from "src/hooks/useScheme"
 import { collapseNoteCallouts } from "src/libs/utils/notion/collapseNoteCallouts"
+import { getBoldListNumberCss } from "src/libs/utils/notion/getBoldListNumberCss"
 
 // core styles shared by all of react-notion-x (required)
 import "react-notion-x/src/styles.css"
@@ -190,8 +191,15 @@ const NotionRenderer: FC<Props> = ({ recordMap }) => {
     () => collapseNoteCallouts(recordMap),
     [recordMap]
   )
+  const boldListNumberCss = useMemo(
+    () => getBoldListNumberCss(recordMap),
+    [recordMap]
+  )
   return (
     <StyledWrapper>
+      {boldListNumberCss && (
+        <style dangerouslySetInnerHTML={{ __html: boldListNumberCss }} />
+      )}
       <_NotionRenderer
         darkMode={scheme === "dark"}
         recordMap={collapsibleRecordMap}

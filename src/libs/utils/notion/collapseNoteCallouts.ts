@@ -1,14 +1,8 @@
 import { Block, Decoration, ExtendedRecordMap } from "notion-types"
 import { getBlockValue } from "notion-utils"
+import { isBoldLine } from "./isBoldLine"
 
 const NOTE_COLOR = "yellow_background"
-
-const isBoldLine = (title?: Decoration[]) =>
-  !!title?.length &&
-  title.every(
-    ([text, formats]) =>
-      !text.trim() || formats?.some(([format]) => format === "b")
-  )
 
 // 노란 콜아웃(참고)의 내용을 토글 블록으로 한 번 감싸서 접고 펼칠 수 있게 한다.
 // 첫 줄 전체가 굵은 글씨면 제목으로 보고 접힌 상태에서도 보여준다.
