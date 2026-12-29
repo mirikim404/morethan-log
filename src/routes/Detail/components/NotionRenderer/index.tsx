@@ -231,6 +231,13 @@ const StyledWrapper = styled.div`
     padding: 3px 0;
   }
 
+  /* 번호 목록: 1. 2. 대신 ① ②로 표시한다. 안쪽 단계(a. i.)는 그대로 둔다.
+     react-notion-x가 단계별 모양을 인라인 스타일로 넣어서 !important가 필요하다 (circled-number는 Global에서 정의) */
+  .notion .notion-list-numbered[style*="decimal"] {
+    list-style-type: circled-number !important;
+    padding-inline-start: 1.75em;
+  }
+
   /* 이모지: Windows 기본 이모지 대신 Noto Color Emoji를 먼저 쓴다 (_document.tsx에서 로드) */
   .notion {
     --notion-font: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
