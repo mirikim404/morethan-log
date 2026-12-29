@@ -4,6 +4,7 @@ import Link from "next/link"
 import { Block, ExtendedRecordMap } from "notion-types"
 import { defaultMapImageUrl } from "notion-utils"
 import useScheme from "src/hooks/useScheme"
+import { collapseNoteCallouts } from "src/libs/utils/notion/collapseNoteCallouts"
 
 // core styles shared by all of react-notion-x (required)
 import "react-notion-x/src/styles.css"
@@ -14,7 +15,7 @@ import "prismjs/themes/prism-tomorrow.css"
 // used for rendering equations (optional)
 
 import "katex/dist/katex.min.css"
-import { ComponentProps, FC, useEffect, useRef, useState } from "react"
+import { ComponentProps, FC, useEffect, useMemo, useRef, useState } from "react"
 import { FiCheck, FiCopy } from "react-icons/fi"
 import styled from "@emotion/styled"
 import InteractiveCheckbox from "./InteractiveCheckbox"
@@ -185,11 +186,15 @@ type Props = {
 
 const NotionRenderer: FC<Props> = ({ recordMap }) => {
   const [scheme] = useScheme()
+  const collapsibleRecordMap = useMemo(
+    () => collapseNoteCallouts(recordMap),
+    [recordMap]
+  )
   return (
     <StyledWrapper>
       <_NotionRenderer
         darkMode={scheme === "dark"}
-        recordMap={recordMap}
+        recordMap={collapsibleRecordMap}
         components={{
           Code: CodeWithToolbar,
           Checkbox: InteractiveCheckbox,
@@ -539,7 +544,7 @@ const StyledWrapper = styled.div`
     margin-left: 0;
   }
   .notion .notion-callout.notion-red_background_co .notion-callout-text::before,
-  .notion .notion-callout.notion-yellow_background_co .notion-callout-text::before {
+  .notion .notion-callout.notion-yellow_background_co .notion-callout-text > .notion-toggle > summary::before {
     display: block;
     margin-bottom: 6px;
     font-size: 12px;
@@ -550,15 +555,64 @@ const StyledWrapper = styled.div`
     content: "핵심";
     color: #e06c75;
   }
-  .notion .notion-callout.notion-yellow_background_co .notion-callout-text::before {
+  .notion .notion-callout.notion-yellow_background_co .notion-callout-text > .notion-toggle > summary::before {
     content: "참고";
     color: #ca8a04;
   }
   .notion.dark-mode .notion-callout.notion-red_background_co .notion-callout-text::before {
     color: #ff7b72;
   }
-  .notion.dark-mode .notion-callout.notion-yellow_background_co .notion-callout-text::before {
+  .notion.dark-mode .notion-callout.notion-yellow_background_co .notion-callout-text > .notion-toggle > summary::before {
     color: #facc15;
+  }
+
+  /* 참고 콜아웃은 접힌 채로 보이고, 라벨이나 제목을 누르면 내용이 펼쳐진다 (collapseNoteCallouts) */
+  .notion .notion-callout.notion-yellow_background_co {
+    padding: 0;
+  }
+  .notion .notion-callout.notion-yellow_background_co .notion-callout-text {
+    min-width: 0;
+  }
+  .notion .notion-yellow_background_co .notion-callout-text > .notion-toggle {
+    padding: 0;
+  }
+  .notion .notion-yellow_background_co .notion-callout-text > .notion-toggle > summary {
+    position: relative;
+    padding: 14px 44px 14px 16px;
+    border-radius: 8px;
+    list-style: none;
+  }
+  .notion .notion-yellow_background_co .notion-callout-text > .notion-toggle > summary::-webkit-details-marker {
+    display: none;
+  }
+  .notion .notion-yellow_background_co .notion-callout-text > .notion-toggle > summary:empty::before {
+    margin-bottom: 0;
+  }
+  .notion .notion-yellow_background_co .notion-callout-text > .notion-toggle > summary:focus-visible {
+    outline: 2px solid #ca8a04;
+    outline-offset: -2px;
+  }
+  .notion .notion-yellow_background_co .notion-callout-text > .notion-toggle > summary::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 20px;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid #ca8a04;
+    border-bottom: 2px solid #ca8a04;
+    transform: translateY(-70%) rotate(45deg);
+    transition: transform 150ms ease;
+  }
+  .notion .notion-yellow_background_co .notion-callout-text > .notion-toggle[open] > summary::after {
+    transform: translateY(-20%) rotate(225deg);
+  }
+  .notion.dark-mode .notion-yellow_background_co .notion-callout-text > .notion-toggle > summary::after {
+    border-color: #facc15;
+  }
+  .notion .notion-yellow_background_co .notion-callout-text > .notion-toggle > summary + div {
+    margin-left: 0;
+    padding: 0 16px 14px;
   }
 
   .notion .notion-yellow_background_co .notion-asset-wrapper-image {
