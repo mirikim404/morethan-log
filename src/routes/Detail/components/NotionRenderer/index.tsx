@@ -3,13 +3,16 @@ import Image, { ImageProps } from "next/image"
 import Link from "next/link"
 import { Block, ExtendedRecordMap } from "notion-types"
 import { defaultMapImageUrl } from "notion-utils"
+import usePostsQuery from "src/hooks/usePostsQuery"
 import useScheme from "src/hooks/useScheme"
 import {
   getBlockIdInPost,
+  getPostPath,
   scrollToBlock,
   toBlockHash,
 } from "src/libs/utils/notion/blockAnchor"
 import { collapseNoteCallouts } from "src/libs/utils/notion/collapseNoteCallouts"
+import { TPost } from "src/types"
 import { getBoldListNumberCss } from "src/libs/utils/notion/getBoldListNumberCss"
 
 // core styles shared by all of react-notion-x (required)
@@ -186,11 +189,20 @@ const NotionImage: FC<ImageProps> = (props) => {
   return <Image {...props} alt={props.alt} unoptimized={isSvg} />
 }
 
-// 같은 글의 블록을 가리키는 링크는 노션을 새 탭으로 여는 대신 그 자리로 이동한다
-const createNotionLink = (recordMap: ExtendedRecordMap) => {
+// 같은 글의 블록을 가리키는 링크는 노션을 새 탭으로 여는 대신 그 자리로 이동하고,
+// 블로그의 다른 글을 가리키는 링크는 그 글로 이동한다
+const createNotionLink = (recordMap: ExtendedRecordMap, posts: TPost[]) => {
   const NotionLink: FC<ComponentProps<"a">> = ({ children, ...props }) => {
     const blockId = getBlockIdInPost(props.href, recordMap)
     if (!blockId) {
+      const postPath = getPostPath(props.href, posts)
+      if (postPath) {
+        return (
+          <Link className={props.className} href={postPath}>
+            {children}
+          </Link>
+        )
+      }
       return (
         <a target="_blank" rel="noopener noreferrer" {...props}>
           {children}
@@ -206,6 +218,9 @@ const createNotionLink = (recordMap: ExtendedRecordMap) => {
           // 새 탭으로 열기(Ctrl/⌘ 클릭 등)는 브라우저에 맡긴다
           if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
             return
+          // Next의 스크롤 복원은 같은 글 안의 이동(#)을 다루지 않는다.
+          // 뒤로 가면 읽던 자리로 돌아오도록 이 이동은 브라우저에 맡긴다
+          window.history.scrollRestoration = "auto"
           const reduceMotion = window.matchMedia(
             "(prefers-reduced-motion: reduce)"
           ).matches
@@ -230,6 +245,7 @@ type Props = {
 
 const NotionRenderer: FC<Props> = ({ recordMap }) => {
   const [scheme] = useScheme()
+  const posts = usePostsQuery()
   const collapsibleRecordMap = useMemo(
     () => collapseNoteCallouts(recordMap),
     [recordMap]
@@ -238,7 +254,10 @@ const NotionRenderer: FC<Props> = ({ recordMap }) => {
     () => getBoldListNumberCss(recordMap),
     [recordMap]
   )
-  const NotionLink = useMemo(() => createNotionLink(recordMap), [recordMap])
+  const NotionLink = useMemo(
+    () => createNotionLink(recordMap, posts),
+    [recordMap, posts]
+  )
   const wrapper = useRef<HTMLDivElement>(null)
 
   // 블록 주소(#블록ID)로 바로 들어오면 본문이 그려지는 대로 그 자리로 이동한다
