@@ -4,6 +4,11 @@ import Link from "next/link"
 import { Block, ExtendedRecordMap } from "notion-types"
 import { defaultMapImageUrl } from "notion-utils"
 import useScheme from "src/hooks/useScheme"
+import {
+  getBlockIdInPost,
+  scrollToBlock,
+  toBlockHash,
+} from "src/libs/utils/notion/blockAnchor"
 import { collapseNoteCallouts } from "src/libs/utils/notion/collapseNoteCallouts"
 import { getBoldListNumberCss } from "src/libs/utils/notion/getBoldListNumberCss"
 
@@ -181,6 +186,44 @@ const NotionImage: FC<ImageProps> = (props) => {
   return <Image {...props} alt={props.alt} unoptimized={isSvg} />
 }
 
+// 같은 글의 블록을 가리키는 링크는 노션을 새 탭으로 여는 대신 그 자리로 이동한다
+const createNotionLink = (recordMap: ExtendedRecordMap) => {
+  const NotionLink: FC<ComponentProps<"a">> = ({ children, ...props }) => {
+    const blockId = getBlockIdInPost(props.href, recordMap)
+    if (!blockId) {
+      return (
+        <a target="_blank" rel="noopener noreferrer" {...props}>
+          {children}
+        </a>
+      )
+    }
+
+    return (
+      <a
+        {...props}
+        href={toBlockHash(blockId)}
+        onClick={(event) => {
+          // 새 탭으로 열기(Ctrl/⌘ 클릭 등)는 브라우저에 맡긴다
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+            return
+          const reduceMotion = window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+          ).matches
+          scrollToBlock(
+            document,
+            blockId,
+            recordMap,
+            reduceMotion ? "auto" : "smooth"
+          )
+        }}
+      >
+        {children}
+      </a>
+    )
+  }
+  return NotionLink
+}
+
 type Props = {
   recordMap: ExtendedRecordMap
 }
@@ -195,8 +238,25 @@ const NotionRenderer: FC<Props> = ({ recordMap }) => {
     () => getBoldListNumberCss(recordMap),
     [recordMap]
   )
+  const NotionLink = useMemo(() => createNotionLink(recordMap), [recordMap])
+  const wrapper = useRef<HTMLDivElement>(null)
+
+  // 블록 주소(#블록ID)로 바로 들어오면 본문이 그려지는 대로 그 자리로 이동한다
+  useEffect(() => {
+    const root = wrapper.current
+    const blockId = getBlockIdInPost(window.location.hash, recordMap)
+    if (!root || !blockId) return
+    if (scrollToBlock(root, blockId, recordMap, "auto")) return
+
+    const observer = new MutationObserver(() => {
+      if (scrollToBlock(root, blockId, recordMap, "auto")) observer.disconnect()
+    })
+    observer.observe(root, { childList: true, subtree: true })
+    return () => observer.disconnect()
+  }, [recordMap])
+
   return (
-    <StyledWrapper>
+    <StyledWrapper ref={wrapper}>
       {boldListNumberCss && (
         <style dangerouslySetInnerHTML={{ __html: boldListNumberCss }} />
       )}
@@ -212,6 +272,7 @@ const NotionRenderer: FC<Props> = ({ recordMap }) => {
           Pdf,
           nextImage: NotionImage,
           nextLink: Link,
+          Link: NotionLink,
         }}
         mapPageUrl={mapPageUrl}
         mapImageUrl={mapImageUrl}
@@ -232,6 +293,10 @@ const StyledWrapper = styled.div`
   }
   .notion-list {
     width: 100%;
+  }
+  /* 블록 링크로 이동했을 때 상단 고정 헤더(3rem)에 가려지지 않게 한다 */
+  [class*="notion-block-"] {
+    scroll-margin-top: 4.5rem;
   }
 
   /* 불렛 간격: 기본 6px 위아래 여백을 노션처럼 좁게 */
