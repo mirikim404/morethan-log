@@ -483,12 +483,12 @@ const StyledWrapper = styled.div`
     font-size: 0.88em;
     padding: 0.1em 0.4em;
     border-radius: 3px;
-    color: #5f5e5b;
+    color: #3f3e3b;
     background: rgba(127, 127, 127, 0.12);
     text-decoration: none;
   }
   .notion.dark-mode .notion-inline-code {
-    color: #b4b4b4;
+    color: #9a9a9a;
   }
 
   /* 콜아웃 유형에 따라 배경색과 라벨을 지정한다. */
