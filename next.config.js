@@ -5,6 +5,8 @@ const nextConfig = {
     scrollRestoration: true,
   },
   images: {
+    // 540, 675, 810, 1080은 본문 사진 폭(540px)의 1배, 1.25배, 1.5배, 2배다 (NotionImage)
+    deviceSizes: [540, 640, 675, 750, 810, 828, 1080, 1200, 1920, 2048, 3840],
     remotePatterns: [
       {
         protocol: 'https',

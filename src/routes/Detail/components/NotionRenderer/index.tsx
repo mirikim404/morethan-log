@@ -1,5 +1,4 @@
 import dynamic from "next/dynamic"
-import Image, { ImageProps } from "next/image"
 import Link from "next/link"
 import { Block, ExtendedRecordMap } from "notion-types"
 import { defaultMapImageUrl } from "notion-utils"
@@ -28,6 +27,7 @@ import { ComponentProps, FC, useEffect, useMemo, useRef, useState } from "react"
 import { FiCheck, FiCopy } from "react-icons/fi"
 import styled from "@emotion/styled"
 import InteractiveCheckbox from "./InteractiveCheckbox"
+import NotionImage, { CONTENT_IMAGE_WIDTH } from "./NotionImage"
 
 const _NotionRenderer = dynamic(
   () => import("react-notion-x").then((m) => m.NotionRenderer),
@@ -182,13 +182,6 @@ const mapImageUrl = (url: string | undefined, block: Block) =>
     "https://www.notion.so/image"
   )
 
-// SVG는 이미지 최적화 대상이 아니라서 원본을 그대로 보여준다
-const NotionImage: FC<ImageProps> = (props) => {
-  const isSvg =
-    typeof props.src === "string" && /\.svg(\?|$)/i.test(props.src)
-  return <Image {...props} alt={props.alt} unoptimized={isSvg} />
-}
-
 // 같은 글의 블록을 가리키는 링크는 노션을 새 탭으로 여는 대신 그 자리로 이동하고,
 // 블로그의 다른 글을 가리키는 링크는 그 글로 이동한다
 const createNotionLink = (recordMap: ExtendedRecordMap, posts: TPost[]) => {
@@ -289,12 +282,13 @@ const NotionRenderer: FC<Props> = ({ recordMap }) => {
           Equation,
           Modal,
           Pdf,
-          nextImage: NotionImage,
+          Image: NotionImage,
           nextLink: Link,
           Link: NotionLink,
         }}
         mapPageUrl={mapPageUrl}
         mapImageUrl={mapImageUrl}
+        forceCustomImages
       />
     </StyledWrapper>
   )
@@ -729,6 +723,15 @@ const StyledWrapper = styled.div`
   .notion .notion-yellow_background_co .notion-callout-text > .notion-toggle > summary + div {
     margin-left: 0;
     padding: 0 16px 14px;
+  }
+
+  /* 본문 사진: 본문 폭을 꽉 채우지 않고 조금 작게 가운데에 둔다. 누르면 원본으로 커진다 */
+  .notion .notion-asset-wrapper-image {
+    min-width: 0;
+    width: 100%;
+    max-width: ${CONTENT_IMAGE_WIDTH}px;
+    margin-left: auto;
+    margin-right: auto;
   }
 
   .notion .notion-yellow_background_co .notion-asset-wrapper-image {
