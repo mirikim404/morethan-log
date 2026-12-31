@@ -341,11 +341,12 @@ const StyledWrapper = styled.div`
     padding-inline: 0;
   }
 
-  /* 이모지: Windows 기본 이모지 대신 Noto Color Emoji를 먼저 쓴다 (_document.tsx에서 로드) */
+  /* 글꼴 순서는 노션과 같게 둔다(줄바꿈 위치가 같아진다).
+     이모지: Windows 기본 이모지 대신 Noto Color Emoji를 먼저 쓴다 (_document.tsx에서 로드) */
   .notion {
-    --notion-font: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
-      Helvetica, Arial, "Apple Color Emoji", "Noto Color Emoji", "Segoe UI Emoji",
-      sans-serif;
+    --notion-font: ui-sans-serif, -apple-system, BlinkMacSystemFont,
+      "Segoe UI Variable Display", "Segoe UI", Helvetica, Arial,
+      "Apple Color Emoji", "Noto Color Emoji", "Segoe UI Emoji", sans-serif;
   }
   .notion .notion-page-icon {
     font-family: "Apple Color Emoji", "Noto Color Emoji", "Segoe UI Emoji",
@@ -373,7 +374,7 @@ const StyledWrapper = styled.div`
     border-radius: 10px;
     padding: 1.25rem;
     margin: 0;
-    font-size: 14px;
+    font-size: 12px;
     line-height: 1.5;
     text-shadow: none;
     overflow-x: auto;
@@ -536,7 +537,6 @@ const StyledWrapper = styled.div`
     .notion pre.notion-code[class*="language-"] {
       padding-left: 1rem;
       padding-right: 1rem;
-      font-size: 13px;
     }
   }
   .notion pre.notion-code::-webkit-scrollbar {
@@ -591,11 +591,12 @@ const StyledWrapper = styled.div`
     font-feature-settings: "liga" 0, "calt" 0;
   }
 
-  /* 인라인 코드는 본문보다 진한 회색 글자와 옅은 회색 배경을 사용한다. */
+  /* 인라인 코드는 본문보다 진한 회색 글자와 옅은 회색 배경을 사용한다.
+     JetBrains Mono는 노션의 코드 글꼴보다 넓어서, 줄바꿈이 노션과 같아지도록 0.8em으로 쓴다 */
   .notion .notion-inline-code {
     font-family: "JetBrains Mono", D2Coding, Consolas, "Liberation Mono", Menlo,
       monospace;
-    font-size: 0.88em;
+    font-size: 0.8em;
     padding: 0.1em 0.4em;
     border-radius: 3px;
     color: #3f3e3b;
@@ -745,6 +746,22 @@ const StyledWrapper = styled.div`
     padding: 0;
     text-align: center;
     line-height: 1.5;
+  }
+
+  /* 표와 콜아웃은 본문과 문단이 나뉜 만큼 띄운다 (코드블록과 같은 간격) */
+  .notion .notion-simple-table,
+  .notion .notion-callout {
+    margin-block: 1rem 1.15rem;
+  }
+  .notion .notion-h + .notion-simple-table,
+  .notion .notion-h + .notion-callout {
+    margin-block-start: 4px;
+  }
+  /* 상자끼리 이어질 때는 간격이 두 번 더해지지 않게 한다 */
+  .notion :is(.notion-simple-table, .notion-callout, .blog-code-block)
+    + :is(.notion-simple-table, .notion-callout),
+  .notion :is(.notion-simple-table, .notion-callout) + .blog-code-block {
+    margin-block-start: 0;
   }
 
   /* 표: 노션처럼 연한 테두리와 헤더 배경 */

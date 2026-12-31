@@ -59,7 +59,8 @@ const StyledWrapper = styled.div`
   margin: 0 auto;
   > article {
     margin: 0 auto;
-    max-width: 42rem;
+    /* 노션 본문의 글자 영역과 같은 폭. 바꾸면 줄바꿈 위치가 노션과 달라진다 */
+    max-width: 708px;
     .notion .notion-list {
       margin-block: 0;
       padding-block: 0;

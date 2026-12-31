@@ -54,7 +54,7 @@ const PostHeader: React.FC<Props> = ({ data }) => {
             <div className="thumbnail">
               <Image
                 src={data.thumbnail}
-                sizes="(max-width: 768px) 100vw, 672px"
+                sizes="(max-width: 768px) 100vw, 708px"
                 quality={90}
                 css={{ objectFit: "cover" }}
                 fill
