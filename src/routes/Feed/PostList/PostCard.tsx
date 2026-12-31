@@ -26,7 +26,7 @@ const PostCard: React.FC<Props> = ({ data }) => {
           <div className="thumbnail">
             <Image
               src={data.thumbnail}
-              sizes="(max-width: 1023px) 128px, 700px"
+              sizes="700px"
               quality={90}
               fill
               alt={data.title}
@@ -96,22 +96,9 @@ const StyledWrapper = styled(Link)`
       background-color: ${({ theme }) => theme.colors.gray2};
       padding-bottom: 50%;
 
-      /* 양쪽 사이드바가 사라지는 폭에서는 오른쪽 위에 로고만 작게 보여준다 */
+      /* 양쪽 사이드바가 사라지는 폭에서는 썸네일을 숨긴다 */
       @media (max-width: 1023px) {
-        position: absolute;
-        top: 1rem;
-        right: 1rem;
-        z-index: 10;
-        overflow: hidden;
-        width: 40px;
-        height: 40px;
-        padding-bottom: 0;
-        border-radius: 0.625rem;
-
-        /* 썸네일 가운데의 흰 카드가 칸을 채우도록 확대한다 */
-        img {
-          transform: scale(1.8);
-        }
+        display: none;
       }
     }
     > .content {
@@ -120,13 +107,13 @@ const StyledWrapper = styled(Link)`
       &[data-thumb="false"] {
         padding-top: 3.5rem;
       }
-      &[data-category="false"] {
-        padding-top: 1.5rem;
-      }
       &[data-thumb="true"] {
         @media (max-width: 1023px) {
           padding-top: 3.5rem;
         }
+      }
+      &[data-category="false"] {
+        padding-top: 1.5rem;
       }
       > .top {
         display: flex;
