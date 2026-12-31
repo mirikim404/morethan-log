@@ -761,7 +761,8 @@ const StyledWrapper = styled.div`
   .notion .notion-simple-table td {
     padding: 5px 8px;
   }
-  .notion .notion-simple-table-header-row td {
+  .notion .notion-simple-table-header-row td,
+  .notion .notion-simple-table-header-cell {
     font-weight: 600;
   }
   .notion .notion-simple-table-header-row td,
