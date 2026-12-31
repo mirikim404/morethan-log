@@ -17,12 +17,16 @@ const PostCard: React.FC<Props> = ({ data }) => {
   return (
     <StyledWrapper href={`/${data.slug}`}>
       <article>
+        {category && (
+          <div className="category">
+            <Category>{category}</Category>
+          </div>
+        )}
         {data.thumbnail && (
           <div className="thumbnail">
-            {/* 정사각형을 채우며 양옆이 잘리므로, 보이는 폭보다 큰 사진을 받는다 */}
             <Image
               src={data.thumbnail}
-              sizes="(max-width: 767px) 192px, 320px"
+              sizes="(max-width: 1023px) 128px, 700px"
               quality={90}
               fill
               alt={data.title}
@@ -30,27 +34,27 @@ const PostCard: React.FC<Props> = ({ data }) => {
             />
           </div>
         )}
-        <div className="content">
-          {category && (
-            <div className="category">
-              <Category>{category}</Category>
-            </div>
-          )}
-          <h2>{data.title}</h2>
+        <div data-thumb={!!data.thumbnail} data-category={!!category} className="content">
+          <header className="top">
+            <h2>{data.title}</h2>
+          </header>
           <div className="date">
-            {formatDate(
-              data?.date?.start_date || data.createdTime,
-              CONFIG.lang
-            )}
+            <div className="content">
+              {formatDate(
+                data?.date?.start_date || data.createdTime,
+                CONFIG.lang
+              )}
+            </div>
           </div>
-          {data.summary && <p className="summary">{data.summary}</p>}
-          {data.tags && data.tags.length > 0 && (
-            <div className="tags">
-              {data.tags.map((tag: string, idx: number) => (
+          <div className="summary">
+            <p>{data.summary}</p>
+          </div>
+          <div className="tags">
+            {data.tags &&
+              data.tags.map((tag: string, idx: number) => (
                 <Tag key={idx}>{tag}</Tag>
               ))}
-            </div>
-          )}
+          </div>
         </div>
       </article>
     </StyledWrapper>
@@ -61,11 +65,9 @@ export default PostCard
 
 const StyledWrapper = styled(Link)`
   article {
-    display: flex;
-    gap: 1rem;
-    align-items: flex-start;
-    margin-bottom: 1rem;
-    padding: 1rem;
+    overflow: hidden;
+    position: relative;
+    margin-bottom: 1.5rem;
     border-radius: 1rem;
     background-color: ${({ theme }) =>
       theme.scheme === "light" ? "white" : theme.colors.gray4};
@@ -74,73 +76,111 @@ const StyledWrapper = styled(Link)`
     transition-duration: 300ms;
 
     @media (min-width: 768px) {
-      gap: 1.25rem;
-      margin-bottom: 1.25rem;
+      margin-bottom: 2rem;
     }
 
     :hover {
       box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
         0 4px 6px -2px rgba(0, 0, 0, 0.05);
     }
+    > .category {
+      position: absolute;
+      top: 1rem;
+      left: 1rem;
+      z-index: 10;
+    }
 
     > .thumbnail {
       position: relative;
-      flex-shrink: 0;
-      overflow: hidden;
-      width: 96px;
-      height: 96px;
-      border-radius: 0.75rem;
+      width: 100%;
       background-color: ${({ theme }) => theme.colors.gray2};
+      padding-bottom: 50%;
 
-      @media (min-width: 768px) {
-        width: 160px;
-        height: 160px;
+      /* 양쪽 사이드바가 사라지는 폭에서는 오른쪽 위에 로고만 작게 보여준다 */
+      @media (max-width: 1023px) {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        z-index: 10;
+        overflow: hidden;
+        width: 40px;
+        height: 40px;
+        padding-bottom: 0;
+        border-radius: 0.625rem;
+
+        /* 썸네일 가운데의 흰 카드가 칸을 채우도록 확대한다 */
+        img {
+          transform: scale(1.8);
+        }
       }
     }
-
     > .content {
-      flex: 1;
-      min-width: 0;
+      padding: 1rem;
 
-      > .category {
-        display: flex;
-        margin-bottom: 0.5rem;
+      &[data-thumb="false"] {
+        padding-top: 3.5rem;
       }
-      > h2 {
-        margin-bottom: 0.25rem;
-        font-size: 1rem;
-        line-height: 1.5rem;
-        font-weight: 500;
-        cursor: pointer;
+      &[data-category="false"] {
+        padding-top: 1.5rem;
+      }
+      &[data-thumb="true"] {
+        @media (max-width: 1023px) {
+          padding-top: 3.5rem;
+        }
+      }
+      > .top {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
 
         @media (min-width: 768px) {
-          font-size: 1.25rem;
+          flex-direction: row;
+          align-items: baseline;
+        }
+        h2 {
+          margin-bottom: 0.5rem;
+          font-size: 1.125rem;
           line-height: 1.75rem;
+          font-weight: 500;
+
+          cursor: pointer;
+
+          @media (min-width: 768px) {
+            font-size: 1.25rem;
+            line-height: 1.75rem;
+          }
         }
       }
       > .date {
-        font-size: 0.875rem;
-        line-height: 1.25rem;
-        color: ${({ theme }) => theme.colors.gray10};
+        display: flex;
+        margin-bottom: 1rem;
+        gap: 0.5rem;
+        align-items: center;
+        .content {
+          font-size: 0.875rem;
+          line-height: 1.25rem;
+          color: ${({ theme }) => theme.colors.gray10};
+          @media (min-width: 768px) {
+            margin-left: 0;
+          }
+        }
       }
       > .summary {
-        display: none;
-        margin: 0.5rem 0 0;
-        line-height: 1.625rem;
-        color: ${({ theme }) => theme.colors.gray11};
+        margin-bottom: 1rem;
+        p {
+          display: none;
+          line-height: 2rem;
+          color: ${({ theme }) => theme.colors.gray11};
 
-        @media (min-width: 768px) {
-          display: -webkit-box;
-          overflow: hidden;
-          -webkit-box-orient: vertical;
-          -webkit-line-clamp: 2;
+          @media (min-width: 768px) {
+            display: block;
+          }
         }
       }
       > .tags {
         display: flex;
         flex-wrap: wrap;
         gap: 0.5rem;
-        margin-top: 0.75rem;
       }
     }
   }
